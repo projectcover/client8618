@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top">
+    <!-- Viewport meta tag for responsiveness -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- Load Inter font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- 
+      All styles are now self-contained in this block.
+      No Tailwind CSS is used.
+    -->
+    <style>
+      /* ========================================
+         Base Styles & Resets
+         ======================================== */
+      @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+      
+      * {
+        box-sizing: border-box;
+      }
+      
+      body, html {
+        height: 100%;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: 'Inter', sans-serif;
+        background-color: #18181b; /* zinc-900 */
+        color: #f4f4f5; /* zinc-100 */
+        overflow: hidden;
+      }
+
+      /* ========================================
+         App Layout
+         ======================================== */
+      .app-container {
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        width: 100vw;
+      }
+      
+      /* 1. Header */
+      .header {
+        padding: 0.75rem;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        z-index: 10;
+        background-color: rgba(9, 9, 11, 0.8); /* zinc-950/80 */
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border-bottom: 1px solid #27272a; /* zinc-800 */
+      }
+      
+      .header .logo-link {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        text-decoration: none;
+      }
+      
+      .header .logo-link img {
+        height: 2.5rem; /* h-10 */
+        width: auto;
+        opacity: 0.85;
+      }
+      
+      .header .logo-link span {
+        font-size: 1.25rem; /* text-xl */
+        font-weight: 600; /* font-semibold */
+        color: #fff;
+        opacity: 0.85;
+      }
+      
+      /* 2. Form Area */
+      .form-area {
+        display: flex;
+        flex-direction: column;
+        flex-grow: 1;
+        overflow: hidden;
+        background-color: #18181b; /* zinc-900 */
+      }
+
+      /* To/Subject Fields */
+      .input-fields-container {
+        border-bottom: 1px solid #3f3f46; /* border-zinc-700 */
+        background-color: #09090b; /* bg-zinc-950 */
+      }
+      
+      .input-group {
+        display: flex;
+        flex-direction: column; /* Mobile-first */
+        padding: 0.75rem;
+        border-bottom: 1px solid #27272a; /* border-zinc-800 */
+      }
+      .input-group:last-child {
+        border-bottom: 0;
+      }
+      
+      .input-label {
+        font-size: 0.875rem; /* text-sm */
+        font-weight: 500; /* font-medium */
+        color: #a1a1aa; /* text-zinc-400 */
+        margin-right: 0.5rem;
+        margin-bottom: 0.25rem; /* Mobile-first */
+        width: 4rem; /* w-16 */
+      }
+
+      .form-input {
+        flex-grow: 1;
+        background-color: transparent;
+        border: 0;
+        color: #f4f4f5; /* text-zinc-100 */
+        padding: 0.5rem;
+        font-size: 0.875rem; /* text-sm */
+        outline: none;
+        border-radius: 0.375rem; /* rounded-md */
+        /* Replicating ring-1 ring-inset ring-zinc-700 */
+        box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05), inset 0 0 0 1px #3f3f46;
+        transition: box-shadow 0.2s ease;
+      }
+      
+      .form-input:focus {
+        outline: 2px solid transparent;
+        outline-offset: 2px;
+        /* Replicating focus:ring-2 focus:ring-inset focus:ring-orange-500 */
+        box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05), inset 0 0 0 2px #f97316;
+      }
+
+      /* Rich Text Editor Toolbar */
+      .toolbar {
+        padding: 0.5rem;
+        border-bottom: 1px solid #3f3f46; /* border-zinc-700 */
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.25rem;
+        background-color: #09090b; /* bg-zinc-950 */
+      }
+      
+      .toolbar-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 2.25rem; /* w-9 */
+        height: 2.25rem; /* h-9 */
+        border-radius: 0.375rem; /* rounded-md */
+        background-color: transparent;
+        border: 0;
+        cursor: pointer;
+        color: #a1a1aa; /* text-zinc-400 */
+        transition: background-color 0.2s, color 0.2s;
+      }
+      .toolbar-button:hover {
+        background-color: #27272a; /* hover:bg-zinc-800 */
+        color: #f4f4f5; /* hover:text-zinc-100 */
+      }
+      
+      /* Custom style for the .is-active class added by JS */
+      .toolbar-button.is-active {
+        background-color: #3f3f46; /* zinc-700 */
+        color: #f97316; /* orange-500 */
+      }
+      
+      .toolbar-button b { font-weight: 700; font-size: 1.125rem; }
+      .toolbar-button i { font-style: italic; font-size: 1.125rem; }
+      .toolbar-button u { text-decoration: underline; font-size: 1.125rem; }
+      
+      .toolbar-divider {
+        width: 1px;
+        height: 1.5rem; /* h-6 */
+        background-color: #3f3f46; /* bg-zinc-700 */
+        margin-left: 0.25rem;
+        margin-right: 0.25rem;
+      }
+      
+      .toolbar-button svg {
+        width: 1.25rem; /* w-5 */
+        height: 1.25rem; /* h-5 */
+      }
+      
+      /* Rich Text Editor Body */
+      .editor-body {
+        outline: none;
+        overflow-y: auto;
+        flex-grow: 1;
+        padding: 1rem;
+        line-height: 1.6;
+        background-color: #18181b; /* bg-zinc-900 */
+        color: #f4f4f5; /* text-zinc-100 */
+        min-height: 200px;
+      }
+
+      /* Placeholder for the contenteditable div */
+      .editor-body:empty::before {
+        content: "Type your message here...";
+        color: #71717a; /* zinc-500 */
+        opacity: 0.6;
+        pointer-events: none; /* Allows clicking through */
+      }
+      
+      /* Custom scrollbar for the editor */
+      .editor-body::-webkit-scrollbar {
+        width: 8px;
+      }
+      .editor-body::-webkit-scrollbar-track {
+        background: #27272a; /* zinc-800 */
+      }
+      .editor-body::-webkit-scrollbar-thumb {
+        background: #52525b; /* zinc-600 */
+        border-radius: 4px;
+      }
+      .editor-body::-webkit-scrollbar-thumb:hover {
+        background: #71717a; /* zinc-500 */
+      }
+      
+      /* 3. Footer / Send Area */
+      .footer {
+        padding: 0.75rem;
+        border-top: 1px solid #3f3f46; /* border-zinc-700 */
+        display: flex;
+        flex-direction: column; /* Mobile-first */
+        gap: 0.75rem;
+        background-color: #09090b; /* bg-zinc-950 */
+      }
+      
+      .footer-actions {
+        display: flex;
+        flex-direction: column; /* Mobile-first */
+        gap: 0.75rem;
+        width: 100%;
+      }
+      
+      .send-button {
+        display: inline-flex;
+        justify-content: center;
+        padding: 0.5rem 1.5rem;
+        border: 1px solid transparent;
+        box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+        font-size: 0.875rem;
+        font-weight: 500;
+        border-radius: 0.375rem;
+        color: #fff;
+        background-color: #ea580c; /* bg-orange-600 */
+        transition: background-color 0.2s;
+        cursor: pointer;
+      }
+      .send-button:hover {
+        background-color: #c2410c; /* hover:bg-orange-700 */
+      }
+      .send-button:focus {
+        outline: 2px solid transparent;
+        outline-offset: 2px;
+        /* focus:ring-2 focus:ring-offset-2 focus:ring-offset-zinc-950 focus:ring-orange-500 */
+        box-shadow: 0 0 0 2px #09090b, 0 0 0 4px #f97316;
+      }
+      .send-button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      
+      .file-label {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%; /* Mobile-first */
+        padding: 0.5rem 1rem;
+        border-radius: 0.375rem;
+        background-color: #3f3f46; /* bg-zinc-700 */
+        color: #f4f4f5; /* text-zinc-100 */
+        cursor: pointer;
+        transition: background-color 0.2s, color 0.2s;
+      }
+      .file-label:hover {
+        background-color: #52525b; /* hover:bg-zinc-600 */
+      }
+      
+      .file-label svg {
+        width: 1.25rem;
+        height: 1.25rem;
+        display: none; /* Hidden on mobile */
+      }
+      
+      .file-label span {
+        display: inline; /* Visible on mobile */
+        font-weight: 500;
+        font-size: 0.875rem;
+      }
+      
+      .hidden {
+        display: none;
+      }
+      
+      .file-name-display {
+        font-size: 0.875rem;
+        color: #a1a1aa; /* text-zinc-400 */
+        text-align: center; /* Mobile-first */
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      
+      .status-area {
+        font-size: 0.875rem;
+        display: flex;
+        align-items: center;
+        justify-content: center; /* Mobile-first */
+        gap: 0.5rem;
+        color: #a1a1aa; /* text-zinc-400 */
+        min-height: 24px;
+      }
+      
+      /* Utility classes for JS */
+      .text-green-400 { color: #4ade80; }
+      .text-red-400 { color: #f87171; }
+      .font-medium { font-weight: 500; }
+      .status-text { color: #a1a1aa; } /* For 'Sending...' */
+      
+      .loader {
+        border: 4px solid #3f3f46; /* border-zinc-700 */
+        border-top-color: #f97316; /* border-t-orange-500 */
+        border-radius: 50%;
+        width: 24px; /* w-6 */
+        height: 24px; /* h-6 */
+        animation: spin 1s linear infinite;
+      }
+      @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+      }
+      
+      /* ========================================
+         Responsive Design (sm: 640px)
+         ======================================== */
+      @media (min-width: 640px) {
+        .input-group {
+          flex-direction: row;
+          align-items: center;
+        }
+        
+        .input-label {
+          margin-bottom: 0;
+        }
+        
+        .footer {
+          flex-direction: row;
+          align-items: center;
+          justify-content: space-between;
+        }
+        
+        .footer-actions {
+          flex-direction: row;
+          align-items: center;
+          width: auto;
+        }
+        
+        .file-label {
+          width: 2.5rem; /* sm:w-10 */
+          height: 2.5rem; /* sm:h-10 */
+          padding: 0.5rem; /* sm:px-2 */
+          color: #a1a1aa; /* sm:text-zinc-400 */
+        }
+        .file-label:hover {
+          color: #f4f4f5; /* sm:hover:text-zinc-100 */
+        }
+        
+        .file-label svg {
+          display: inline; /* sm:inline */
+        }
+        
+        .file-label span {
+          display: none; /* sm:hidden */
+        }
+        
+        .file-name-display {
+          text-align: left; /* sm:text-left */
+        }
+        
+        .status-area {
+          justify-content: flex-start; /* sm:justify-start */
+        }
+      }
+      
+    </style>
+  </head>
+  <body>
+
+    <!-- Full-screen container -->
+    <div class="app-container">
+      
+      <!-- 1. Header -->
+      <header class="header">
+        <nav>
+            <a href="#" class="logo-link">
+                <img src="https://projectcover.github.io/media/brand/project_cover-icon-white.png" alt="Logo" id="header-logo">
+                <span>Project_Cover</span>
+            </a>
+        </nav>
+      </header>
+      
+      <!-- 2. Form Area -->
+      <form id="emailForm" class="form-area">
+        
+        <!-- To/Subject Fields -->
+        <div class="input-fields-container">
+          <div class="input-group">
+            <label for="to" class="input-label">To:</label>
+            <input type="email" id="to" name="to" required class="form-input">
+          </div>
+          <div class="input-group">
+            <label for="subject" class="input-label">Subject:</label>
+            <input type="text" id="subject" name="subject" required class="form-input">
+          </div>
+        </div>
+
+        <!-- Rich Text Editor Toolbar -->
+        <div id="toolbar" class="toolbar">
+          <button type="button" class="toolbar-button" data-command="bold" title="Bold">
+            <b>B</b>
+          </button>
+          <button type="button" class="toolbar-button" data-command="italic" title="Italic">
+            <i>I</i>
+          </button>
+          <button type="button" class="toolbar-button" data-command="underline" title="Underline">
+            <u>U</u>
+          </button>
+          <div class="toolbar-divider"></div>
+          <button type="button" class="toolbar-button" data-command="insertUnorderedList" title="Bulleted List">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+          </button>
+          <button type="button" class="toolbar-button" data-command="insertOrderedList" title="Numbered List">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M7 4h10M7 8h10M7 12h10M4 4h.01M4 8h.01M4 12h.01M4 16h16M4 20h16"></path></svg>
+          </button>
+        </div>
+
+        <!-- Rich Text Editor Body -->
+        <div id="body" contenteditable="true" role="textbox" class="editor-body">
+          <!-- User types here -->
+        </div>
+        
+        <!-- 3. Footer / Send Area -->
+        <div class="footer">
+          <div class="footer-actions">
+            <button type="submit" id="sendButton" class="send-button">
+              Send
+            </button>
+            
+            <!-- Styled File Input -->
+            <label for="file" class="file-label" title="Attach file">
+              <!-- This SVG is hidden on mobile, visible on sm+ -->
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.414a4 4 0 00-5.656-5.656l-6.415 6.415a6 6 0 108.486 8.486L20.5 13"></path></svg>
+              <!-- This text is visible on mobile, hidden on sm+ -->
+              <span>Attach File</span>
+            </label>
+            <input type="file" id="file" name="file" class="hidden">
+            <span id="fileNameDisplay" class="file-name-display"></span>
+          </div>
+          
+          <!-- Status message area -->
+          <div id="status" class="status-area">
+            <!-- Spinner or status message will be injected here -->
+          </div>
+        </div>
+
+      </form>
+    </div>
+
+    <script>
+      // ALL JAVASCRIPT IS IDENTICAL TO THE ORIGINAL FILE
+      // Only the `statusDiv.innerHTML` for the loader was updated to use the new CSS class.
+      
+      const emailForm = document.getElementById('emailForm');
+      const sendButton = document.getElementById('sendButton');
+      const statusDiv = document.getElementById('status');
+      const editor = document.getElementById('body');
+      const fileInput = document.getElementById('file');
+      const fileNameDisplay = document.getElementById('fileNameDisplay');
+      const toolbar = document.getElementById('toolbar');
+
+      /**
+       * Formats the selected text in the contenteditable editor.
+       * @param {string} command - The execCommand command (e.g., 'bold', 'italic').
+       */
+      function formatDoc(command) {
+        document.execCommand(command, false, null);
+        editor.focus();
+        updateToolbar();
+      }
+      
+      // Add click listeners to toolbar buttons
+      toolbar.addEventListener('click', function(e) {
+        const button = e.target.closest('button[data-command]');
+        if (button) {
+          e.preventDefault(); // Prevent form submission
+          formatDoc(button.dataset.command);
+        }
+      });
+      
+      /**
+       * Updates toolbar button active states based on cursor position.
+       */
+      function updateToolbar() {
+         const buttons = toolbar.querySelectorAll('button[data-command]');
+         buttons.forEach(button => {
+            const command = button.dataset.command;
+            // Use queryCommandState to check if the command is active
+            if (document.queryCommandState(command)) {
+                button.classList.add('is-active');
+            } else {
+                button.classList.remove('is-active');
+            }
+         });
+      }
+      
+      // Update toolbar on selection change and keyup
+      editor.addEventListener('mouseup', updateToolbar);
+      editor.addEventListener('keyup', updateToolbar);
+
+      // Show selected file name
+      fileInput.addEventListener('change', function() {
+        if (fileInput.files.length > 0) {
+          fileNameDisplay.textContent = fileInput.files[0].name;
+        } else {
+          fileNameDisplay.textContent = '';
+        }
+      });
+
+      // Add submit event listener to the form
+      emailForm.addEventListener('submit', function(e) {
+        e.preventDefault(); // Prevent default form submission
+        
+        const to = emailForm.to.value;
+        const subject = emailForm.subject.value;
+        const htmlBody = editor.innerHTML; // Get HTML from the editor
+        const file = fileInput.files[0]; // Get the first selected file
+        
+        // Basic validation for the editor
+        if (!editor.textContent.trim()) {
+           handleFailure(new Error('Body cannot be empty.'));
+           return;
+        }
+        
+        // Disable button and show spinner
+        sendButton.disabled = true;
+        // Use the new .loader and .status-text classes
+        statusDiv.innerHTML = '<div class="loader"></div><span class="status-text">Sending...</span>';
+        
+        if (file) {
+          // A file is selected. Use FileReader to read it as a Data URL (base64)
+          const reader = new FileReader();
+          reader.readAsDataURL(file);
+          
+          reader.onload = function(e) {
+            const dataUrl = e.target.result;
+            const base64Data = dataUrl.split(',')[1];
+            const mimeType = dataUrl.split(',')[0].split(':')[1].split(';')[0];
+            const fileName = file.name;
+            
+            // Call server-side function with file data and HTML body
+            google.script.run
+              .withSuccessHandler(handleSuccess)
+              .withFailureHandler(handleFailure)
+              .sendEmailWithAttachment(to, subject, htmlBody, base64Data, fileName, mimeType);
+          };
+          
+          reader.onerror = function(e) {
+            handleFailure(new Error('Failed to read the selected file.'));
+          };
+          
+        } else {
+          // No file selected, send email with HTML body
+          google.script.run
+            .withSuccessHandler(handleSuccess)
+            .withFailureHandler(handleFailure)
+              .sendEmailWithAttachment(to, subject, htmlBody, null, null, null);
+        }
+      });
+      
+      /**
+       * Handles successful email sending.
+       * @param {string} message - The success message from the server.
+       */
+      function handleSuccess(message) {
+        // Use utility classes defined in <style>
+        statusDiv.innerHTML = `<span class="text-green-400 font-medium">${message}</span>`;
+        sendButton.disabled = false;
+        
+        // Clear the form
+        emailForm.reset();
+        editor.innerHTML = ''; // Clear the contenteditable div
+        fileNameDisplay.textContent = ''; // Clear the file name
+        fileInput.value = null; // Ensure file input is cleared
+        
+        // Clear the success message after 5 seconds
+        setTimeout(() => { statusDiv.innerHTML = ''; }, 5000);
+      }
+      
+      /**
+       * Handles failed email sending.
+       * @param {Error} error - The error object from the server.
+       */
+      function handleFailure(error) {
+        // Use utility classes defined in <style>
+        statusDiv.innerHTML = `<span class="text-red-400 font-medium">${error.message || 'An unknown error occurred.'}</span>`;
+        sendButton.disabled = false;
+        
+        // Clear the error message after 5 seconds
+        setTimeout(() => { statusDiv.innerHTML = ''; }, 5000);
+      }
+    </script>
+    
+  </body>
+</html>

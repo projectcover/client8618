@@ -2,32 +2,43 @@
 <html>
   <head>
     <base target="_top">
-    <!-- Added viewport meta tag for responsiveness -->
+    <!-- Viewport meta tag for responsiveness -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- Load Inter font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- 
+      All styles are now self-contained in this block.
+      This version mimics a "Gmail-like" compose window style.
+      FIX: Made footer toolbar horizontally scrollable on mobile.
+    -->
     <style>
       /* ========================================
-        Base Styles & Resets
-        ========================================
-      */
-      body, html {
-        font-family: 'Inter', sans-serif;
-        margin: 0;
-        padding: 0;
-        height: 100%;
-        /* Dark mode background from Project_Cover */
-        background-color: #1e1e1e; /* --secondary-bg */
-        color: #f0f0f0; /* --text-primary */
-        overflow: hidden; /* Prevent scrolling on the body */
-      }
+         Base Styles & Resets
+         ======================================== */
+      @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
       
       * {
         box-sizing: border-box;
       }
       
+      body, html {
+        height: 100%;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: 'Inter', sans-serif;
+        background-color: #202124; /* Google Dark Grey */
+        color: #f4f4f5; /* zinc-100 */
+        overflow: hidden;
+      }
+
       /* ========================================
-        Main App Layout
-        ========================================
-      */
+         App Layout
+         ======================================== */
       .app-container {
         display: flex;
         flex-direction: column;
@@ -35,27 +46,29 @@
         width: 100vw;
       }
       
+      /* 1. Header */
       .header {
-        padding: 0.75rem; /* p-3 */
+        padding: 0.75rem;
         display: flex;
         justify-content: center;
         align-items: center;
-        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); /* shadow-md */
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
         z-index: 10;
-        background-color: rgba(16, 16, 16, 0.8);
+        background-color: rgba(32, 33, 36, 0.8); /* Darker grey */
         backdrop-filter: blur(10px);
         -webkit-backdrop-filter: blur(10px);
+        border-bottom: 1px solid #3c3d3f; /* Google separator */
       }
       
       .header .logo-link {
         display: flex;
         align-items: center;
-        gap: 0.75rem; /* space-x-3 */
+        gap: 0.75rem;
         text-decoration: none;
       }
       
       .header .logo-link img {
-        height: 2.5rem;
+        height: 2.5rem; /* h-10 */
         width: auto;
         opacity: 0.85;
       }
@@ -67,171 +80,217 @@
         opacity: 0.85;
       }
       
-      /* ========================================
-        Form Area
-        ========================================
-      */
+      /* 2. Form Area */
       .form-area {
         display: flex;
         flex-direction: column;
         flex-grow: 1;
         overflow: hidden;
-        background-color: #1e1e1e;
+        background-color: #2d2e30; /* Lighter compose background */
       }
 
+      /* To/Subject Fields */
       .input-fields-container {
-        border-bottom: 1px solid #374151; /* border-gray-700 */
-        background-color: #101010;
+        border-bottom: 1px solid #3c3d3f; /* Google separator */
+        background-color: #2d2e30;
       }
       
       .input-group {
         display: flex;
-        align-items: center;
-        padding: 0.75rem; /* p-3 */
-        border-bottom: 1px solid #374151; /* border-gray-700 */
-      }
-      .input-group:last-child {
-        border-bottom: none;
+        flex-direction: column; /* Mobile-first */
+        padding: 0.75rem;
       }
       
       .input-label {
         font-size: 0.875rem; /* text-sm */
         font-weight: 500; /* font-medium */
-        margin-right: 0.5rem; /* mr-2 */
-        color: #a0a0a0;
+        color: #bdc1c6; /* Google grey text */
+        margin-right: 0.5rem;
+        margin-bottom: 0.25rem; /* Mobile-first */
+        width: 4rem; /* w-16 */
       }
 
+      /* Gmail-style input */
       .form-input {
         flex-grow: 1;
         background-color: transparent;
         border: none;
-        border-bottom: 1px solid #333;
-        color: #f0f0f0;
-        padding: 8px 0;
+        color: #f4f4f5;
+        padding: 0.5rem 0;
+        font-size: 0.875rem;
         outline: none;
-        transition: border-color 0.3s ease;
-        font-size: 0.875rem; /* text-sm */
+        border-radius: 0;
+        box-shadow: none;
+        border-bottom: 1px solid #5f6368; /* Gmail's line color */
+        transition: border-color 0.2s ease;
       }
       
       .form-input:focus {
-        border-bottom-color: #f97316; /* orange-500 */
+        outline: none;
         box-shadow: none;
+        border-bottom: 2px solid #ea580c; /* Our orange accent */
+        margin-bottom: -1px; /* Prevents layout shift */
       }
 
-      /* ========================================
-        Toolbar & Editor
-        ========================================
-      */
+      /* Rich Text Editor Toolbar (Now in footer) */
       .toolbar {
-        padding: 0.5rem; /* p-2 */
-        border-bottom: 1px solid #374151; /* border-gray-700 */
+        padding: 0;
+        border-bottom: none;
         display: flex;
+        flex-wrap: nowrap; /* <-- CHANGED */
         align-items: center;
-        gap: 0.25rem; /* space-x-1 */
-        background-color: #101010;
+        gap: 0.25rem;
+        background-color: transparent;
+        margin-left: 0.5rem; /* Space from send button */
+        
+        /* NEW styles for horizontal scroll */
+        overflow-x: auto;
+        overflow-y: hidden;
+        padding-bottom: 5px; /* Space for scrollbar */
+        margin-bottom: -5px; /* Counteract padding */
+
+        /* NEW flex properties */
+        flex-shrink: 1;
+        min-width: 0; /* Important for flex-shrink */
       }
       
       .toolbar-button {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        width: 36px;
-        height: 36px;
-        border-radius: 4px;
-        background: transparent;
-        border: none;
+        width: 2.5rem; /* 40px */
+        height: 2.5rem; /* 40px */
+        border-radius: 0.375rem; /* rounded-md */
+        background-color: transparent;
+        border: 0;
         cursor: pointer;
-        color: #a0a0a0; /* --text-secondary */
+        color: #bdc1c6; /* Google grey icon color */
+        transition: background-color 0.2s, color 0.2s;
+        flex-shrink: 0; /* Prevent icons from shrinking */
       }
       .toolbar-button:hover {
-        background-color: #2a2a2a;
-        color: #f0f0f0; /* --text-primary */
+        background-color: #3c3d3f; /* hover bg */
+        color: #f4f4f5; /* hover text */
       }
+      
       .toolbar-button.is-active {
-        background-color: #2a2a2a;
-        color: #f97316; /* orange-500 */
+        background-color: #4a4a4f; /* Active bg */
+        color: #ea580c; /* orange-500 */
       }
-      .toolbar-button svg {
-        width: 1.25rem; /* w-5 */
-        height: 1.25rem; /* h-5 */
-      }
-      .toolbar-button b { font-weight: 700; }
-      .toolbar-button i { font-style: italic; }
-      .toolbar-button u { text-decoration: underline; }
+      
+      .toolbar-button b { font-weight: 700; font-size: 1.125rem; }
+      .toolbar-button i { font-style: italic; font-size: 1.125rem; }
+      .toolbar-button u { text-decoration: underline; font-size: 1.125rem; }
       
       .toolbar-divider {
         width: 1px;
         height: 1.5rem; /* h-6 */
-        background-color: #374151; /* bg-gray-700 */
-        margin: 0 0.25rem; /* mx-1 */
+        background-color: #5f6368; /* Darker separator */
+        margin-left: 0.25rem;
+        margin-right: 0.25rem;
+        flex-shrink: 0;
       }
       
-      #body[contenteditable="true"] {
+      .toolbar-button svg {
+        width: 1.25rem; /* w-5 */
+        height: 1.25rem; /* h-5 */
+      }
+      
+      /* Rich Text Editor Body */
+      .editor-body {
         outline: none;
-        overflow-y: auto; /* Allow scrolling within the editor */
-        flex-grow: 1; /* Make it fill the available space */
-        padding: 16px;
+        overflow-y: auto;
+        flex-grow: 1;
+        padding: 1rem;
         line-height: 1.6;
-        background-color: #1e1e1e; /* --secondary-bg */
-        color: #f0f0f0; /* --text-primary */
+        background-color: #2d2e30; /* Compose bg */
+        color: #f4f4f5; /* text-zinc-100 */
         min-height: 200px;
       }
-      
-      #body[contenteditable="true"]:empty::before {
-        content: "Type your message here...";
-        color: #a0a0a0; /* --text-secondary */
-        opacity: 0.6;
-      }
 
-      /* ========================================
-        Footer & Actions
-        ========================================
-      */
+      .editor-body:empty::before {
+        content: "Type your message here...";
+        color: #71717a; /* zinc-500 */
+        opacity: 0.6;
+        pointer-events: none; /* Allows clicking through */
+      }
+      
+      .editor-body::-webkit-scrollbar {
+        width: 8px;
+      }
+      .editor-body::-webkit-scrollbar-track {
+        background: #2d2e30;
+      }
+      .editor-body::-webkit-scrollbar-thumb {
+        background: #5f6368; /* Google scrollbar color */
+        border-radius: 4px;
+      }
+      .editor-body::-webkit-scrollbar-thumb:hover {
+        background: #71717a; /* zinc-500 */
+      }
+      
+      /* NEW: Scrollbar for toolbar */
+      .toolbar::-webkit-scrollbar {
+        height: 5px; /* Horizontal scrollbar height */
+        width: 5px;
+      }
+      .toolbar::-webkit-scrollbar-track {
+        background: transparent; 
+      }
+      .toolbar::-webkit-scrollbar-thumb {
+        background: #5f6368; /* Google scrollbar color */
+        border-radius: 4px;
+      }
+      .toolbar::-webkit-scrollbar-thumb:hover {
+        background: #71717a; /* zinc-500 */
+      }
+      
+      /* 3. Footer / Send Area */
       .footer {
-        padding: 0.75rem; /* p-3 */
-        border-top: 1px solid #374151; /* border-gray-700 */
+        padding: 0.75rem;
+        border-top: 1px solid #3c3d3f; /* Google separator */
         display: flex;
-        align-items: center;
-        justify-content: space-between;
-        background-color: #101010;
+        flex-direction: column; /* Mobile-first */
+        gap: 0.75rem;
+        background-color: #2d2e30; /* Compose bg */
+        z-index: 5; /* Keep it above editor */
       }
       
       .footer-actions {
         display: flex;
+        flex-direction: row; /* Always row */
         align-items: center;
-        gap: 0.75rem; /* space-x-3 */
+        flex-wrap: nowrap; /* <-- CHANGED */
+        gap: 0.5rem;
+        width: 100%;
       }
       
       .send-button {
         display: inline-flex;
         justify-content: center;
-        padding: 0.5rem 1.5rem; /* py-2 px-6 */
+        padding: 0.5rem 1.5rem;
         border: 1px solid transparent;
-        box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); /* shadow-sm */
-        font-size: 0.875rem; /* text-sm */
-        font-weight: 500; /* font-medium */
-        border-radius: 0.375rem; /* rounded-md */
+        box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+        font-size: 0.875rem;
+        font-weight: 500;
+        border-radius: 9999px; /* Pill shape */
         color: #fff;
         background-color: #ea580c; /* bg-orange-600 */
-        transition: all 0.15s ease-in-out;
+        transition: background-color 0.2s;
         cursor: pointer;
+        flex-shrink: 0; /* <-- ADDED */
       }
       .send-button:hover {
-        background-color: #c2410c; /* bg-orange-700 */
+        background-color: #c2410c; /* hover:bg-orange-700 */
       }
       .send-button:focus {
         outline: 2px solid transparent;
         outline-offset: 2px;
-        /* focus:ring-2 focus:ring-offset-2 focus:ring-orange-500 */
-        box-shadow: 0 0 0 2px #101010, 0 0 0 4px #f97316; 
+        box-shadow: 0 0 0 2px #2d2e30, 0 0 0 4px #f97316;
       }
       .send-button:disabled {
         opacity: 0.5;
         cursor: not-allowed;
-      }
-      
-      .file-label {
-        cursor: pointer;
       }
       
       .hidden {
@@ -239,118 +298,105 @@
       }
       
       .file-name-display {
-        font-size: 0.875rem; /* text-sm */
-        color: #a0a0a0;
+        font-size: 0.875rem;
+        color: #a1a1aa; /* text-zinc-400 */
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        /* max-width: 150px; <-- REMOVED, no longer needed */
+        margin-left: 0.25rem;
+        display: inline-block;
+        vertical-align: middle;
+        flex-shrink: 0; /* Don't shrink file name */
       }
       
       /* ========================================
-        Status & Utilities
-        ========================================
-      */
-      .status-area {
-        font-size: 0.875rem; /* text-sm */
-        display: flex;
-        align-items: center;
-        gap: 0.5rem; /* space-x-2 */
-        color: #a0a0a0;
+         NEW: Toast Notification Styles
+         ======================================== */
+      .toast-container {
+        position: fixed;
+        bottom: 1rem;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 1000;
+        pointer-events: none; /* Allows clicking through */
       }
       
+      .toast-message {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.75rem 1.25rem;
+        border-radius: 0.375rem; /* rounded-md */
+        background-color: #3c3d3f; /* Base dark bg */
+        color: #f4f4f5;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        font-size: 0.875rem;
+        font-weight: 500;
+        
+        /* Hidden by default */
+        opacity: 0;
+        transform: translateY(20px);
+        transition: opacity 0.3s ease, transform 0.3s ease;
+      }
+      
+      .toast-message.show {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      
+      /* Different toast types */
+      .toast-message.toast-success {
+        background-color: #34a853; /* Google Green */
+        color: #fff;
+      }
+      .toast-message.toast-error {
+        background-color: #ea4335; /* Google Red */
+        color: #fff;
+      }
+      /* .toast-info uses the default dark background */
+      
+      /* Utility classes for JS */
+      .text-green-400 { color: #4ade80; } 
+      .text-red-400 { color: #f87171; } 
+      .font-medium { font-weight: 500; }
+      .status-text { color: #f4f4f5; } 
+      
       .loader {
-        border: 4px solid #333; /* Darker light grey */
-        border-top: 4px solid #f97316; /* orange-500 */
+        border: 4px solid #5f6368; /* Lighter border */
+        border-top-color: #f97316; /* border-t-orange-500 */
         border-radius: 50%;
-        width: 24px;
-        height: 24px;
+        width: 20px; /* Slightly smaller */
+        height: 20px;
         animation: spin 1s linear infinite;
       }
       @keyframes spin {
         0% { transform: rotate(0deg); }
         100% { transform: rotate(360deg); }
       }
-
-      /* Utility classes for JS */
-      .text-green-400 { color: #4ade80; }
-      .text-red-400 { color: #f87171; }
-      .font-medium { font-weight: 500; }
       
       /* ========================================
-        Responsive Design
-        ========================================
-      */
-      @media (max-width: 480px) {
-        .app-container {
-          /* Ensure no weird overflow on mobile */
-          width: 100%;
-          min-width: 0;
-        }
-
-        .header .logo-link span {
-          /* Slightly smaller text on mobile */
-          font-size: 1.125rem; /* text-lg */
-        }
-        
+         Responsive Design (sm: 640px)
+         ======================================== */
+      @media (min-width: 640px) {
         .input-group {
-          flex-direction: column;
-          align-items: flex-start;
-          padding: 0.5rem 0.75rem; /* smaller padding */
+          flex-direction: row;
+          align-items: center;
         }
         
         .input-label {
-          margin-right: 0;
-          margin-bottom: 0.25rem; /* space between label and input */
-        }
-        
-        .form-input {
-          width: 100%;
-          padding-top: 4px;
-          padding-bottom: 4px;
-        }
-        
-        .toolbar {
-          flex-wrap: wrap; /* Allow toolbar buttons to wrap */
-          padding: 0.5rem;
-          justify-content: center; /* Center the buttons when they wrap */
+          margin-bottom: 0;
         }
         
         .footer {
-          flex-direction: column;
-          align-items: stretch; /* Make children full-width */
-          gap: 0.75rem; /* space-y-3 */
+          flex-direction: row;
+          align-items: center;
+          justify-content: space-between;
         }
         
         .footer-actions {
-          /* Center the send button and file icon */
-          display: flex;
-          flex-direction: column;
-          align-items: stretch;
-          gap: 0.75rem;
-        }
-        
-        .file-label {
-          /* Style the file label like a button */
-          background-color: #2a2a2a;
-          color: #f0f0f0;
-          padding: 0.5rem 1.5rem;
-          border-radius: 0.375rem;
-          text-align: center;
-          font-size: 0.875rem;
-          font-weight: 500;
-        }
-        .file-label:hover {
-          background-color: #333;
-        }
-
-        .send-button {
-          width: 100%; /* Make send button full width */
-        }
-        
-        .status-area {
-          justify-content: center; /* Center the status message */
-          min-height: 24px; /* Ensure it has height even when empty */
-        }
-
-        #body[contenteditable="true"] {
-            padding: 12px; /* Slightly less padding on mobile */
+          width: auto;
+          flex-wrap: nowrap;
         }
       }
       
@@ -361,7 +407,7 @@
     <!-- Full-screen container -->
     <div class="app-container">
       
-      <!-- 1. Header - Styled like Project_Cover -->
+      <!-- 1. Header -->
       <header class="header">
         <nav>
             <a href="#" class="logo-link">
@@ -386,29 +432,8 @@
           </div>
         </div>
 
-        <!-- Rich Text Editor Toolbar -->
-        <div id="toolbar" class="toolbar">
-          <button type="button" class="toolbar-button" data-command="bold" title="Bold">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m-4-8h8"></path></svg>
-            <b class="font-bold">B</b>
-          </button>
-          <button type="button" class="toolbar-button" data-command="italic" title="Italic">
-            <i>I</i>
-          </button>
-          <button type="button" class="toolbar-button" data-command="underline" title="Underline">
-            <u>U</u>
-          </button>
-          <div class="toolbar-divider"></div>
-          <button type="button" class="toolbar-button" data-command="insertUnorderedList" title="Bulleted List">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path></svg>
-          </button>
-          <button type="button" class="toolbar-button" data-command="insertOrderedList" title="Numbered List">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M7 4h10M7 8h10M7 12h10M4 4h.01M4 8h.01M4 12h.01M4 16h16M4 20h16"></path></svg>
-          </button>
-        </div>
-
         <!-- Rich Text Editor Body -->
-        <div id="body" contenteditable="true" role="textbox">
+        <div id="body" contenteditable="true" role="textbox" class="editor-body">
           <!-- User types here -->
         </div>
         
@@ -419,54 +444,98 @@
               Send
             </button>
             
-            <!-- Styled File Input -->
-            <label for="file" class="toolbar-button file-label" title="Attach file">
-              <span>Attach File</span>
-            </label>
-            <input type="file" id="file" name="file" class="hidden">
-            <span id="fileNameDisplay" class="file-name-display"></span>
+            <!-- Toolbar is now here -->
+            <div id="toolbar" class="toolbar">
+              <button type="button" class="toolbar-button" data-command="bold" title="Bold">
+                <b>B</b>
+              </button>
+              <button type="button" class="toolbar-button" data-command="italic" title="Italic">
+                <i>I</i>
+              </button>
+              <button type="button" class="toolbar-button" data-command="underline" title="Underline">
+                <u>U</u>
+              </button>
+              <div class="toolbar-divider"></div>
+              <button type="button" class="toolbar-button" data-command="insertUnorderedList" title="Bulleted List">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+              </button>
+              <button type="button" class="toolbar-button" data-command="insertOrderedList" title="Numbered List">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M7 4h10M7 8h10M7 12h10M4 4h.01M4 8h.01M4 12h.01M4 16h16M4 20h16"></path></svg>
+              </button>
+              <div class="toolbar-divider"></div>
+              <!-- New Attach Button -->
+              <button type="button" class="toolbar-button" id="attachFileButton" title="Attach file">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.414a4 4 0 00-5.656-5.656l-6.415 6.415a6 6 0 108.486 8.486L20.5 13"></path></svg>
+              </button>
+              <input type="file" id="file" name="file" class="hidden">
+              <!-- File name display is now here -->
+              <span id="fileNameDisplay" class="file-name-display"></span>
+            </div>
           </div>
           
-          <!-- Status message area -->
-          <div id="status" class="status-area">
-            <!-- Spinner or status message will be injected here -->
-          </div>
         </div>
 
       </form>
-    </div>
+      
+      <!-- NEW Toast Notification Area -->
+      <div id="toast-container" class="toast-container">
+        <div id="toast-message" class="toast-message">
+          <!-- Message injected by JS -->
+        </div>
+      </div>
+      
+    </div> <!-- end of app-container -->
 
     <script>
+      // JAVASCRIPT is unchanged from the previous version
+      
       const emailForm = document.getElementById('emailForm');
       const sendButton = document.getElementById('sendButton');
-      const statusDiv = document.getElementById('status');
       const editor = document.getElementById('body');
       const fileInput = document.getElementById('file');
       const fileNameDisplay = document.getElementById('fileNameDisplay');
       const toolbar = document.getElementById('toolbar');
+      const attachFileButton = document.getElementById('attachFileButton');
+      
+      const toastMessage = document.getElementById('toast-message');
+      let toastTimer; 
 
-      /**
-       * Formats the selected text in the contenteditable editor.
-       * @param {string} command - The execCommand command (e.g., 'bold', 'italic').
-       */
+      function showToast(message, type) {
+        clearTimeout(toastTimer); 
+        
+        toastMessage.innerHTML = message;
+        
+        toastMessage.className = 'toast-message'; 
+        toastMessage.classList.add(`toast-${type}`);
+        
+        toastMessage.classList.add('show');
+        
+        if (type === 'success' || type === 'error') {
+          toastTimer = setTimeout(() => {
+            toastMessage.classList.remove('show');
+          }, 5000); 
+        }
+      }
+
       function formatDoc(command) {
         document.execCommand(command, false, null);
         editor.focus();
         updateToolbar();
       }
       
-      // Add click listeners to toolbar buttons
       toolbar.addEventListener('click', function(e) {
         const button = e.target.closest('button[data-command]');
         if (button) {
-          e.preventDefault(); // Prevent form submission
+          e.preventDefault(); 
           formatDoc(button.dataset.command);
         }
       });
       
-      /**
-       * Updates toolbar button active states based on cursor position.
-       */
+      attachFileButton.addEventListener('click', function(e) {
+        e.preventDefault(); 
+        fileInput.click(); 
+      });
+      
       function updateToolbar() {
          const buttons = toolbar.querySelectorAll('button[data-command]');
          buttons.forEach(button => {
@@ -479,11 +548,9 @@
          });
       }
       
-      // Update toolbar on selection change
       editor.addEventListener('mouseup', updateToolbar);
       editor.addEventListener('keyup', updateToolbar);
 
-      // Show selected file name
       fileInput.addEventListener('change', function() {
         if (fileInput.files.length > 0) {
           fileNameDisplay.textContent = fileInput.files[0].name;
@@ -492,28 +559,24 @@
         }
       });
 
-      // Add submit event listener to the form
       emailForm.addEventListener('submit', function(e) {
-        e.preventDefault(); // Prevent default form submission
+        e.preventDefault(); 
         
         const to = emailForm.to.value;
         const subject = emailForm.subject.value;
-        const htmlBody = editor.innerHTML; // Get HTML from the editor
-        const file = fileInput.files[0]; // Get the first selected file
+        const htmlBody = editor.innerHTML;
+        const file = fileInput.files[0];
         
-        // Basic validation for the editor
         if (!editor.textContent.trim()) {
            handleFailure(new Error('Body cannot be empty.'));
            return;
         }
         
-        // Disable button and show spinner
         sendButton.disabled = true;
-        // Removed Tailwind class toggles
-        statusDiv.innerHTML = '<div class="loader"></div><span>Sending...</span>';
+        fileNameDisplay.textContent = ''; 
+        showToast('<div class="loader"></div><span class="status-text">Sending...</span>', 'info');
         
         if (file) {
-          // A file is selected. Use FileReader to read it as a Data URL (base64)
           const reader = new FileReader();
           reader.readAsDataURL(file);
           
@@ -523,7 +586,6 @@
             const mimeType = dataUrl.split(',')[0].split(':')[1].split(';')[0];
             const fileName = file.name;
             
-            // Call server-side function with file data and HTML body
             google.script.run
               .withSuccessHandler(handleSuccess)
               .withFailureHandler(handleFailure)
@@ -535,7 +597,6 @@
           };
           
         } else {
-          // No file selected, send email with HTML body
           google.script.run
             .withSuccessHandler(handleSuccess)
             .withFailureHandler(handleFailure)
@@ -543,38 +604,19 @@
         }
       });
       
-      /**
-       * Handles successful email sending.
-       * @param {string} message - The success message from the server.
-       */
       function handleSuccess(message) {
-        // Use utility classes defined in <style>
-        statusDiv.innerHTML = `<span class="text-green-400 font-medium">${message}</span>`;
+        showToast(`<span class="font-medium">${message}</span>`, 'success');
         sendButton.disabled = false;
-        // Removed Tailwind class toggles
         
-        // Clear the form
         emailForm.reset();
-        editor.innerHTML = ''; // Clear the contenteditable div
-        fileNameDisplay.textContent = ''; // Clear the file name
-        fileInput.value = null; // Ensure file input is cleared
-        
-        // Clear the success message after 5 seconds
-        setTimeout(() => { statusDiv.innerHTML = ''; }, 5000);
+        editor.innerHTML = '';
+        fileNameDisplay.textContent = '';
+        fileInput.value = null;
       }
       
-      /**
-       * Handles failed email sending.
-       * @param {Error} error - The error object from the server.
-       */
       function handleFailure(error) {
-        // Use utility classes defined in <style>
-        statusDiv.innerHTML = `<span class="text-red-400 font-medium">${error.message || 'An unknown error occurred.'}</span>`;
+        showToast(`<span class="font-medium">${error.message || 'An unknown error occurred.'}</span>`, 'error');
         sendButton.disabled = false;
-        // Removed Tailwind class toggles
-        
-        // Clear the error message after 5 seconds
-        setTimeout(() => { statusDiv.innerHTML = ''; }, 5000);
       }
     </script>
     
